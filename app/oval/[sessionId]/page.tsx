@@ -13,6 +13,8 @@ import { EPSTEIN_INITIAL_STATE } from '@/lib/game-state';
 import { GameState } from '@/types/game';
 import { processChoice, checkGameOver } from '@/lib/narrative-engine';
 
+type MobileTab = 'narrative' | 'intel';
+
 export default function OvalOfficePage() {
   const [state, setState] = useState<GameState>(EPSTEIN_INITIAL_STATE);
   const [history, setHistory] = useState<{ role: string; content: string }[]>([]);
@@ -20,6 +22,7 @@ export default function OvalOfficePage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isMounted, setIsMounted] = useState(false);
   const [isSaveMenuOpen, setIsSaveMenuOpen] = useState(false);
+  const [mobileTab, setMobileTab] = useState<MobileTab>('narrative');
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Hydration & Load Save Data
@@ -80,11 +83,17 @@ export default function OvalOfficePage() {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-    // Play typing sound on new history
     if (history.length > 0 && history[history.length - 1].role !== 'President' && isMounted) {
       playSound('typing');
     }
   }, [history, isMounted, playSound]);
+
+  // Switch to narrative tab when a new message arrives
+  useEffect(() => {
+    if (history.length > 0) {
+      setMobileTab('narrative');
+    }
+  }, [history.length]);
 
   const handleRestart = () => {
     setState(EPSTEIN_INITIAL_STATE);
@@ -95,18 +104,16 @@ export default function OvalOfficePage() {
 
   const handleChoice = async (choiceId: string) => {
     setIsProcessing(true);
+    setMobileTab('narrative');
     const choice = state.choices.find(c => c.id === choiceId);
 
-    // Show the player's decision in the history
     const newHistory = [...history, { role: 'President', content: choice?.label || choice?.text || '' }];
     setHistory(newHistory);
 
-    // Small delay for dramatic effect
     await new Promise(r => setTimeout(r, 800));
     setErrorMsg(null);
 
     try {
-      // Try the Claude API first
       const response = await fetch('/api/briefing', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -150,7 +157,6 @@ export default function OvalOfficePage() {
       if (choice?.risk === 'nuclear') playSound('impact');
     } catch {
       setErrorMsg("Generative AI bridge failed. Falling back to core routing engine...");
-      // Fallback: use local narrative engine
       const result = processChoice(state, choiceId);
 
       const nextHistory = [...newHistory, { role: 'narrator', content: result.narrative }];
@@ -173,7 +179,6 @@ export default function OvalOfficePage() {
         foreignRelations: result.stateUpdates.foreignRelations || state.foreignRelations,
       };
 
-      // Check game over conditions
       const endCheck = checkGameOver(newState);
       if (endCheck.gameOver) {
         newState.gameOver = true;
@@ -187,7 +192,11 @@ export default function OvalOfficePage() {
     setIsProcessing(false);
   };
 
-  if (!isMounted) return <div className="h-screen bg-background flex items-center justify-center font-mono text-secondary">LOADING CLASSIFIED DATA...</div>;
+  if (!isMounted) return (
+    <div className="h-screen bg-background flex items-center justify-center font-mono text-secondary text-xs uppercase tracking-widest">
+      Loading Classified Data...
+    </div>
+  );
 
   if (state.gameOver) {
     return <GameOverScreen state={state} onRestart={handleRestart} />;
@@ -207,40 +216,96 @@ export default function OvalOfficePage() {
         }}
       />
 
-      {/* Top Right Floating Controls */}
-      <div className="absolute top-4 right-4 z-40 flex flex-col items-end space-y-2 pointer-events-none">
+      {/* Top Controls — error + system menu */}
+      <div className="absolute top-11 right-2 z-40 flex flex-col items-end gap-2 pointer-events-none">
         {errorMsg && (
-          <div className="bg-alert/20 border border-alert text-alert font-mono text-xs p-3 shadow-lg pointer-events-auto">
+          <div className="bg-alert/20 border border-alert text-alert font-mono text-[10px] p-2 shadow-lg pointer-events-auto max-w-[220px]">
             WARNING: {errorMsg}
           </div>
         )}
         <button 
           onClick={() => setIsSaveMenuOpen(true)}
-          className="pointer-events-auto bg-surface border border-border px-4 py-1.5 font-mono text-xs uppercase tracking-widest text-secondary hover:text-primary hover:border-accent transition-colors shadow-lg"
+          className="pointer-events-auto bg-surface border border-border px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-secondary hover:text-primary hover:border-accent transition-colors shadow-lg"
         >
-          System Menu
+          Menu
         </button>
       </div>
 
+      {/* News Ticker */}
       <TickerBar items={state.ticker} />
 
-      <div className="flex flex-col md:flex-row flex-1 overflow-hidden">
-        {/* Main Oval Office Area */}
+      {/* ── DESKTOP layout: side-by-side ── */}
+      <div className="hidden md:flex flex-1 overflow-hidden">
         <OvalOffice state={state} narrativeHistory={history} scrollRef={scrollRef} />
-
-        {/* Right Sidebar */}
-        <div className="w-full md:w-80 flex flex-col shrink-0 overflow-y-auto border-t md:border-t-0 border-border">
+        <div className="w-80 flex flex-col shrink-0 overflow-y-auto border-l border-border">
           <AdvisorsPanel advisors={state.advisors} />
           <PollTracker state={state} />
           <BriefingCard activeFiles={state.activeFiles} />
         </div>
       </div>
 
-      <DecisionPanel
-        choices={state.choices}
-        onSelect={handleChoice}
-        disabled={isProcessing}
-      />
+      {/* ── MOBILE layout: tabbed panels ── */}
+      <div className="flex md:hidden flex-1 flex-col overflow-hidden">
+        {/* Tab content */}
+        <div className="flex-1 overflow-hidden">
+          {mobileTab === 'narrative' ? (
+            <OvalOffice state={state} narrativeHistory={history} scrollRef={scrollRef} />
+          ) : (
+            <div className="h-full overflow-y-auto bg-background">
+              <AdvisorsPanel advisors={state.advisors} />
+              <PollTracker state={state} />
+              <BriefingCard activeFiles={state.activeFiles} />
+            </div>
+          )}
+        </div>
+
+        {/* Decision Panel — always visible above tab bar */}
+        <DecisionPanel
+          choices={state.choices}
+          onSelect={handleChoice}
+          disabled={isProcessing}
+        />
+
+        {/* Bottom Tab Bar */}
+        <div className="flex shrink-0 bg-surface border-t border-border">
+          <button
+            onClick={() => setMobileTab('narrative')}
+            className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 font-mono text-[10px] uppercase tracking-widest transition-colors ${
+              mobileTab === 'narrative' ? 'text-accent border-t-2 border-accent bg-accent/5' : 'text-secondary'
+            }`}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+            Briefing
+          </button>
+          <button
+            onClick={() => setMobileTab('intel')}
+            className={`flex-1 flex flex-col items-center justify-center py-2 gap-0.5 font-mono text-[10px] uppercase tracking-widest transition-colors relative ${
+              mobileTab === 'intel' ? 'text-accent border-t-2 border-accent bg-accent/5' : 'text-secondary'
+            }`}
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+            Intel
+            {state.crisisLevel !== 'routine' && (
+              <span className="absolute top-1.5 right-6 w-2 h-2 rounded-full bg-alert animate-pulse" aria-label="Active alerts" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Desktop Decision Panel */}
+      <div className="hidden md:block">
+        <DecisionPanel
+          choices={state.choices}
+          onSelect={handleChoice}
+          disabled={isProcessing}
+        />
+      </div>
     </div>
   );
 }

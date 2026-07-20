@@ -18,15 +18,15 @@ const OvalOffice = ({ state, narrativeHistory = [], scrollRef }: OvalOfficeProps
                      state.legalExposure > 80 ? 'inset 0 0 120px rgba(0, 0, 0, 0.8)' : 'inset 0 0 50px rgba(0, 0, 0, 0.3)'
         }}
       />
-      <div className="sticky top-0 w-full bg-background/80 backdrop-blur-md border-b border-border p-4 flex justify-between items-center z-10">
-        <div>
-          <h1 className="font-display text-2xl font-bold text-primary">{state.currentSceneTitle}</h1>
-          <p className="text-sm text-secondary font-mono mt-1">THE OVAL OFFICE</p>
+      <div className="sticky top-0 w-full bg-background/90 backdrop-blur-md border-b border-border px-3 py-2.5 md:p-4 flex justify-between items-center z-10 gap-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-base md:text-2xl font-bold text-primary leading-tight truncate">{state.currentSceneTitle}</h1>
+          <p className="text-[10px] md:text-sm text-secondary font-mono mt-0.5 uppercase tracking-widest">The Oval Office</p>
         </div>
-        <div className="text-right">
-          <div className="font-mono text-accent text-sm">{state.date}</div>
-          <div className="font-mono text-xs text-secondary mt-1 uppercase">
-            Turn {state.turn} |{' '}
+        <div className="text-right shrink-0">
+          <div className="font-mono text-accent text-xs md:text-sm">{state.date}</div>
+          <div className="font-mono text-[10px] md:text-xs text-secondary mt-0.5 uppercase">
+            T{state.turn} &nbsp;
             <span className={
               state.crisisLevel === 'constitutional' ? 'text-alert animate-pulse' :
               state.crisisLevel === 'critical' ? 'text-alert' :
@@ -36,18 +36,18 @@ const OvalOffice = ({ state, narrativeHistory = [], scrollRef }: OvalOfficeProps
             </span>
           </div>
           {state.legalExposure > 50 && (
-            <div className="font-mono text-xs text-alert mt-1 animate-pulse">
-              ⚠ Legal Exposure: {state.legalExposure}%
+            <div className="font-mono text-[10px] text-alert mt-0.5 animate-pulse">
+              EXPOSURE {state.legalExposure}%
             </div>
           )}
         </div>
       </div>
 
-      <div className="p-8 max-w-3xl mx-auto w-full space-y-6 pb-32 relative z-10">
+      <div className="px-4 py-5 md:p-8 max-w-3xl mx-auto w-full space-y-5 pb-4 relative z-10">
         {/* Initial briefing — only show when no history yet */}
         {narrativeHistory.length === 0 && (
           <div className="prose prose-invert max-w-none">
-            <p className="font-display text-lg leading-relaxed text-primary">{state.currentBriefing}</p>
+            <p className="font-display text-base md:text-lg leading-relaxed text-primary">{state.currentBriefing}</p>
           </div>
         )}
 
@@ -77,10 +77,10 @@ const OvalOffice = ({ state, narrativeHistory = [], scrollRef }: OvalOfficeProps
                 <p
                   className={`leading-relaxed ${
                     msg.role === 'narrator'
-                      ? 'font-display text-primary text-lg'
+                      ? 'font-display text-primary text-base md:text-lg'
                       : msg.role === 'President'
-                      ? 'font-display text-accent/90 italic'
-                      : 'font-display text-primary/90 italic'
+                      ? 'font-display text-accent/90 italic text-sm md:text-base'
+                      : 'font-display text-primary/90 italic text-sm md:text-base'
                   }`}
                 >
                   {msg.role === 'narrator' ? msg.content : `"${msg.content}"`}

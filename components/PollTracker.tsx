@@ -5,8 +5,8 @@ import { motion } from 'framer-motion';
 
 const PollTracker = ({ state }: { state: GameState }) => {
   return (
-    <div className="flex flex-col space-y-4 p-4 border-t border-border">
-      <h2 className="font-mono text-xs uppercase tracking-widest text-secondary mb-2">Public Opinion</h2>
+    <div className="flex flex-col space-y-3 p-4 border-t border-border">
+      <h2 className="font-mono text-xs uppercase tracking-widest text-secondary mb-1">Public Opinion</h2>
       
       <div className="space-y-1">
         <div className="flex justify-between text-xs text-secondary mb-1">
