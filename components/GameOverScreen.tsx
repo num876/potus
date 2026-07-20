@@ -49,9 +49,9 @@ export default function GameOverScreen({ state, onRestart }: GameOverScreenProps
   const ending = endings[state.outcome || 'resigned'];
 
   return (
-    <div className="flex flex-col h-screen bg-background items-center justify-center p-8 overflow-y-auto">
+    <div className="flex flex-col min-h-screen bg-background items-center justify-start px-4 py-10 overflow-y-auto">
       <motion.div
-        className="max-w-2xl text-center"
+        className="w-full max-w-2xl text-center"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 1.2, ease: 'easeOut' }}
@@ -61,63 +61,63 @@ export default function GameOverScreen({ state, onRestart }: GameOverScreenProps
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5, duration: 1 }}
         >
-          <h1 className={`font-display text-6xl md:text-7xl font-bold mb-2 tracking-tight ${
+          <h1 className={`font-display text-5xl md:text-7xl font-bold mb-2 tracking-tight ${
             ending.tone === 'victory' ? 'text-accent' :
             ending.tone === 'defeat' ? 'text-alert' : 'text-primary'
           }`}>
             {ending.title}
           </h1>
-          <p className="font-mono text-secondary text-sm uppercase tracking-widest mb-10">
+          <p className="font-mono text-secondary text-xs md:text-sm uppercase tracking-widest mb-8">
             {state.date} • Turn {state.turn}
           </p>
         </motion.div>
 
         <motion.div
-          className="text-left mb-12"
+          className="text-left mb-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 1.5 }}
         >
-          <p className="font-display text-primary/90 text-lg leading-relaxed">
+          <p className="font-display text-primary/90 text-base md:text-lg leading-relaxed">
             {ending.narrative}
           </p>
         </motion.div>
 
         <motion.div
-          className="border border-border bg-surface p-6 mb-10"
+          className="border border-border bg-surface p-4 md:p-6 mb-8"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 2.5, duration: 1 }}
         >
-          <h2 className="font-mono text-xs uppercase tracking-widest text-secondary mb-6">Presidential Record</h2>
-          <div className="grid grid-cols-2 gap-4 text-left">
+          <h2 className="font-mono text-xs uppercase tracking-widest text-secondary mb-4">Presidential Record</h2>
+          <div className="grid grid-cols-2 gap-3 text-left">
             <div>
-              <p className="font-mono text-xs text-secondary">Final Approval</p>
-              <p className="font-display text-2xl font-bold text-primary">{state.approvalRating}%</p>
+              <p className="font-mono text-[10px] md:text-xs text-secondary">Final Approval</p>
+              <p className="font-display text-xl md:text-2xl font-bold text-primary">{state.approvalRating}%</p>
             </div>
             <div>
-              <p className="font-mono text-xs text-secondary">MAGA Base</p>
-              <p className="font-display text-2xl font-bold text-accent">{state.approvalByGroup.maga_base}%</p>
+              <p className="font-mono text-[10px] md:text-xs text-secondary">MAGA Base</p>
+              <p className="font-display text-xl md:text-2xl font-bold text-accent">{state.approvalByGroup.maga_base}%</p>
             </div>
             <div>
-              <p className="font-mono text-xs text-secondary">Legal Exposure</p>
-              <p className={`font-display text-2xl font-bold ${state.legalExposure > 70 ? 'text-alert' : 'text-primary'}`}>
+              <p className="font-mono text-[10px] md:text-xs text-secondary">Legal Exposure</p>
+              <p className={`font-display text-xl md:text-2xl font-bold ${state.legalExposure > 70 ? 'text-alert' : 'text-primary'}`}>
                 {state.legalExposure}%
               </p>
             </div>
             <div>
-              <p className="font-mono text-xs text-secondary">Senate Support</p>
-              <p className={`font-display text-2xl font-bold ${state.approvalByGroup.senate_republicans < 40 ? 'text-alert' : 'text-primary'}`}>
+              <p className="font-mono text-[10px] md:text-xs text-secondary">Senate Support</p>
+              <p className={`font-display text-xl md:text-2xl font-bold ${state.approvalByGroup.senate_republicans < 40 ? 'text-alert' : 'text-primary'}`}>
                 {state.approvalByGroup.senate_republicans}%
               </p>
             </div>
             <div>
-              <p className="font-mono text-xs text-secondary">Turns Survived</p>
-              <p className="font-display text-2xl font-bold text-primary">{state.turn}</p>
+              <p className="font-mono text-[10px] md:text-xs text-secondary">Turns Survived</p>
+              <p className="font-display text-xl md:text-2xl font-bold text-primary">{state.turn}</p>
             </div>
             <div>
-              <p className="font-mono text-xs text-secondary">Advisors Lost</p>
-              <p className="font-display text-2xl font-bold text-primary">
+              <p className="font-mono text-[10px] md:text-xs text-secondary">Advisors Lost</p>
+              <p className="font-display text-xl md:text-2xl font-bold text-primary">
                 {state.advisors.filter(a => a.loyalty === 'resigned').length} / {state.advisors.length}
               </p>
             </div>

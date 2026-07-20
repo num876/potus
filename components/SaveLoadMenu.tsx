@@ -86,7 +86,7 @@ export default function SaveLoadMenu({ isOpen, onClose, currentState, currentHis
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.95 }}
-          className="bg-surface border border-border w-full max-w-2xl max-h-[80vh] flex flex-col shadow-2xl"
+          className="bg-surface border border-border w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl"
         >
           {/* Header */}
           <div className="flex justify-between items-center p-4 border-b border-border bg-black/20">
@@ -138,16 +138,16 @@ export default function SaveLoadMenu({ isOpen, onClose, currentState, currentHis
                     <div className="text-center py-8 text-secondary font-mono text-xs uppercase">No existing saves</div>
                   ) : (
                     saves.map(save => (
-                      <div key={save.id} className="flex justify-between items-center border border-border p-3 bg-surface hover:bg-surface/80 transition-colors">
-                        <div>
-                          <div className="font-display text-primary">{save.name}</div>
-                          <div className="font-mono text-xs text-secondary mt-1">
+                      <div key={save.id} className="flex justify-between items-center gap-3 border border-border p-3 bg-surface hover:bg-surface/80 transition-colors">
+                        <div className="min-w-0 flex-1">
+                          <div className="font-display text-primary text-sm truncate">{save.name}</div>
+                          <div className="font-mono text-xs text-secondary mt-0.5">
                             Turn {save.turn} • {new Date(save.timestamp).toLocaleString()}
                           </div>
                         </div>
                         <button 
                           onClick={() => handleSave(save.id)}
-                          className="text-accent hover:text-accent/80 font-mono text-xs uppercase px-3 py-1 border border-accent/30 hover:border-accent"
+                          className="shrink-0 text-accent hover:text-accent/80 font-mono text-xs uppercase px-3 py-2 border border-accent/30 hover:border-accent active:border-accent transition-colors"
                         >
                           Overwrite
                         </button>
@@ -164,23 +164,23 @@ export default function SaveLoadMenu({ isOpen, onClose, currentState, currentHis
                   <div className="text-center py-8 text-secondary font-mono text-xs uppercase">No saves found</div>
                 ) : (
                   saves.map(save => (
-                    <div key={save.id} className="flex justify-between items-center border border-border p-3 bg-surface hover:bg-surface/80 transition-colors group">
+                    <div key={save.id} className="flex flex-col gap-2 border border-border p-3 bg-surface hover:bg-surface/80 transition-colors">
                       <div>
-                        <div className="font-display text-primary">{save.name}</div>
-                        <div className="font-mono text-xs text-secondary mt-1">
+                        <div className="font-display text-primary text-sm">{save.name}</div>
+                        <div className="font-mono text-xs text-secondary mt-0.5">
                           Turn {save.turn} • {new Date(save.timestamp).toLocaleString()}
                         </div>
                       </div>
-                      <div className="flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex gap-2">
                         <button 
                           onClick={() => handleLoad(save)}
-                          className="bg-accent text-background px-4 py-1.5 font-bold uppercase text-xs tracking-widest hover:bg-accent/90"
+                          className="flex-1 bg-accent text-background px-4 py-2 font-bold uppercase text-xs tracking-widest hover:bg-accent/90 active:bg-accent/80 transition-colors"
                         >
                           Load
                         </button>
                         <button 
                           onClick={() => handleDelete(save.id)}
-                          className="text-alert border border-alert/30 hover:bg-alert/10 px-3 py-1.5 font-bold uppercase text-xs tracking-widest transition-colors"
+                          className="text-alert border border-alert/30 hover:bg-alert/10 active:bg-alert/10 px-3 py-2 font-bold uppercase text-xs tracking-widest transition-colors"
                         >
                           Delete
                         </button>
